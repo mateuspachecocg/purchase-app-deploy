@@ -1,0 +1,57 @@
+version: "3.8"
+
+# 1. Define the Virtual Network
+networks:
+  app-network:
+    driver: bridge
+
+services:
+  # --- FRONTEND ---
+  frontend:
+    image: mateuspachecodev670/purchase-app-frontend:v1
+    networks:
+      - app-network
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+  # --- BACKEND ---
+  backend:
+    # CHANGE: Use the image you just built manually
+    image: mateuspachecodev670/purchase-app-backend:v1
+    # REMOVED: build: ./server
+    networks:
+      - app-network
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=admincompras
+      - DB_PASS=gestor1234
+      - DB_NAME=compras_db
+      - PORT=5000
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # --- DATABASE ---
+  db:
+    image: mateuspachecodev670/purchase-app-database:v1
+    networks:
+      - app-network
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword # Password for root access
+      MYSQL_DATABASE: compras_db # The default database
+      MYSQL_USER: admincompras # The requested user
+      MYSQL_PASSWORD: gestor1234 # The requested password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 20s
+      retries: 5
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:
