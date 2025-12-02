@@ -9,7 +9,7 @@ spec:
     - protocol: TCP
       port: 80
       targetPort: 80
-  type: LoadBalancer # Allocates a Public IP for the user to access
+  type: ClusterIP # Allocates a  Cluster IP for the user to access
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -27,6 +27,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: mateuspachecodev670/purchase-app-frontend:v1
+        image: mateuspachecodev670/purchase-app-frontend:v2
+        imagePullPolicy: Always
         ports:
         - containerPort: 80

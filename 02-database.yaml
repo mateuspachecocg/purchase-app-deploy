@@ -3,11 +3,12 @@ kind: Service
 metadata:
   name: db
 spec:
-  ports:
-    - port: 3306
+  type: ClusterIP  # <--- MUDANÇA (Garante um IP fixo interno)
   selector:
     app: mysql
-  clusterIP: None # Headless service for internal DB communication
+  ports:
+    - port: 3306
+      targetPort: 3306
 ---
 apiVersion: apps/v1
 kind: Deployment

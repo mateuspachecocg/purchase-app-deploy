@@ -9,7 +9,7 @@ spec:
     - protocol: TCP
       port: 80       # External port (Cluster Internal)
       targetPort: 5000 # Container port
-  type: LoadBalancer # Gives you a Public IP to test API separately
+  type: ClusterIP # Can be acessed only internal CLUSTER
 ---
 apiVersion: apps/v1
 kind: Deployment
